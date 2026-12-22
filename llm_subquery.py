@@ -6,11 +6,16 @@ from instruction_parser import parse_instruction_with_llm
 from action_executor import execute_action
 from screen_parser import capture_screen, get_ui_elements
 
-def execute_subquery(subquery: str, screenshot_dir: str, idx: int):
+MAX_ATTEMPTS = 5
+
+
+def execute_subquery(subquery: str, screenshot_dir: str, idx: int, max_attempts: int = MAX_ATTEMPTS) -> bool:
     """
     Executes a single subquery using OmniParser + LLM guidance.
+    Retries a failing step up to max_attempts times, then gives up instead of looping forever.
+    Returns True if the subquery completed.
     """
-    while True:
+    for _attempt in range(max_attempts):
         # 1️⃣ Capture fresh screenshot for current UI state
         screenshot_path = capture_screen(os.path.join(screenshot_dir, f"step_{idx}.png"))
         ui_elements = get_ui_elements(screenshot_path)
@@ -33,7 +38,9 @@ def execute_subquery(subquery: str, screenshot_dir: str, idx: int):
 
         # 4️⃣ Exit loop if subquery completed successfully
         if subquery_complete:
-            break
+            return True
+    print(f"Giving up on subquery after {max_attempts} attempts: {subquery}")
+    return False
 
 
 def execute_instruction(instruction: str, screenshot_dir: str = "screenshots"):
@@ -49,7 +56,7 @@ def execute_instruction(instruction: str, screenshot_dir: str = "screenshots"):
 
     if not subqueries:
         print("Failed to parse instruction into subqueries.")
-        return
+        return False
 
     # If LLM returns flat actions, wrap them as a single subquery
     if isinstance(subqueries, list) and all(isinstance(x, dict) for x in subqueries):
@@ -58,6 +65,9 @@ def execute_instruction(instruction: str, screenshot_dir: str = "screenshots"):
     # 2️⃣ Execute each subquery sequentially
     for idx, subquery in enumerate(subqueries, start=1):
         print(f"Executing subquery {idx}/{len(subqueries)}: {subquery}")
-        execute_subquery(subquery, screenshot_dir, idx)
+        if not execute_subquery(subquery, screenshot_dir, idx):
+            print("Instruction stopped: a step could not be completed.")
+            return False
 
-    print("✅ Instruction completed successfully.")
+    print("Instruction completed successfully.")
+    return True

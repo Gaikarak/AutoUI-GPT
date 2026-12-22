@@ -4,15 +4,16 @@ import os
 import subprocess
 import webbrowser
 from typing import Any, Dict, List, Optional, Tuple
-from difflib import get_close_matches
+from difflib import SequenceMatcher
 
 # Optional: for window activation
 try:
     import pygetwindow as gw
-except:
+except ImportError:
     gw = None
 
 # ---------------- Helper functions ---------------- #
+
 
 def _center_of_bbox(bbox: Any) -> Optional[Tuple[int, int]]:
     try:
@@ -26,7 +27,7 @@ def _center_of_bbox(bbox: Any) -> Optional[Tuple[int, int]]:
                 y1 *= screen_h
                 y2 *= screen_h
             return int((x1 + x2) / 2), int((y1 + y2) / 2)
-        if isinstance(bbox, dict) and {"left","top","right","bottom"}.issubset(bbox.keys()):
+        if isinstance(bbox, dict) and {"left", "top", "right", "bottom"}.issubset(bbox.keys()):
             x1, y1, x2, y2 = bbox["left"], bbox["top"], bbox["right"], bbox["bottom"]
             if 0 <= x1 <= 1 and 0 <= x2 <= 1:
                 x1 *= screen_w
@@ -34,37 +35,54 @@ def _center_of_bbox(bbox: Any) -> Optional[Tuple[int, int]]:
             if 0 <= y1 <= 1 and 0 <= y2 <= 1:
                 y1 *= screen_h
                 y2 *= screen_h
-            return int((x1+x2)/2), int((y1+y2)/2)
-    except:
+            return int((x1 + x2) / 2), int((y1 + y2) / 2)
+    except (TypeError, ValueError):
         return None
     return None
 
+
 def find_element_bbox(ui_elements: List[Dict[str, Any]], target_text: str) -> Optional[Any]:
+    """Best match for target_text among detected elements.
+
+    Ranking: exact text, then substring (shorter label first, so "search" prefers "Search" over "Search results
+    for cats"), then fuzzy match by similarity. The first match in screen order no longer wins by accident.
+    """
     if not ui_elements or not target_text:
         return None
-    target_lower = target_text.lower()
-    candidates = []
+    target = target_text.lower().strip()
+    best, best_rank = None, None
     for el in ui_elements:
-        text = (el.get("text") or "").strip()
+        text = (el.get("text") or "").strip().lower()
         if not text:
             continue
-        if target_lower in text.lower() or get_close_matches(target_lower, [text.lower()], n=1, cutoff=0.6):
-            candidates.append(el)
-    if not candidates:
-        return None
-    return candidates[0].get("bbox")
+        if text == target:
+            rank = (0, 0.0)
+        elif target in text:
+            rank = (1, float(len(text)))
+        else:
+            ratio = SequenceMatcher(None, target, text).ratio()
+            if ratio < 0.6:
+                continue
+            rank = (2, -ratio)
+        if best_rank is None or rank < best_rank:
+            best, best_rank = el, rank
+    return best.get("bbox") if best else None
+
 
 # ---------------- Action functions ---------------- #
 
+
 def open_application(name: str) -> bool:
     paths = {
-        "chrome": [r"C:\Program Files\Google\Chrome\Application\chrome.exe",
-                   r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
-                   "chrome.exe"],
+        "chrome": [
+            r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+            r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+            "chrome.exe",
+        ],
         "notepad": ["notepad.exe"],
         "explorer": ["explorer.exe"],
         "calculator": ["calc.exe"],
-        "paint": ["mspaint.exe"]
+        "paint": ["mspaint.exe"],
     }
     for exe in paths.get(name.lower(), [name]):
         try:
@@ -74,7 +92,7 @@ def open_application(name: str) -> bool:
                 os.startfile(exe)
             time.sleep(1)
             return True
-        except:
+        except OSError:
             continue
     pyautogui.hotkey("win")
     time.sleep(0.5)
@@ -83,17 +101,19 @@ def open_application(name: str) -> bool:
     time.sleep(1)
     return True
 
+
 def open_folder(name: str) -> bool:
     folders = {
         "desktop": os.path.expanduser("~/Desktop"),
         "documents": os.path.expanduser("~/Documents"),
-        "downloads": os.path.expanduser("~/Downloads")
+        "downloads": os.path.expanduser("~/Downloads"),
     }
     path = folders.get(name.lower(), name)
     if os.path.exists(path):
         os.startfile(path)
         return True
     return False
+
 
 def execute_action(action_data: Dict[str, Any], ui_elements: List[Dict[str, Any]] = None) -> bool:
     action = action_data.get("action")
@@ -160,6 +180,13 @@ def execute_action(action_data: Dict[str, Any], ui_elements: List[Dict[str, Any]
     if action == "hotkey" and keys:
         key_list = [k.strip() for k in keys.replace("+", " ").split()]
         pyautogui.hotkey(*key_list)
+        return True
+
+    if action == "press":
+        key = (target or text or keys).strip().lower()
+        if not key:
+            return False
+        pyautogui.press(key)
         return True
 
     if action == "wait":

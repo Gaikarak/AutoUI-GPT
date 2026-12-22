@@ -8,19 +8,20 @@ from action_executor import execute_action
 from screen_parser import get_ui_elements, capture_screen
 import sys
 
-sys.stdout.reconfigure(encoding='utf-8')
-sys.stderr.reconfigure(encoding='utf-8')
+sys.stdout.reconfigure(encoding="utf-8")
+sys.stderr.reconfigure(encoding="utf-8")
 
 # ---------------- Logging ---------------- #
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
-    handlers=[logging.FileHandler("agent.log"), logging.StreamHandler()]
+    handlers=[logging.FileHandler("agent.log"), logging.StreamHandler()],
 )
 logger = logging.getLogger(__name__)
 
 SCREENSHOT_DIR = os.path.join(os.getcwd(), "screenshots")
 os.makedirs(SCREENSHOT_DIR, exist_ok=True)
+
 
 # ---------------- Main Loop ---------------- #
 def main():
@@ -80,6 +81,7 @@ def main():
         except Exception as e:
             print(f"Error: {e}")
             logger.error(f"Error in main loop: {e}")
+
 
 if __name__ == "__main__":
     main()

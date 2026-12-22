@@ -1,5 +1,7 @@
 # AutoUI-GPT
 
+[![CI](https://github.com/Gaikarak/AutoUI-GPT/actions/workflows/ci.yml/badge.svg)](https://github.com/Gaikarak/AutoUI-GPT/actions/workflows/ci.yml)
+
 **AutoUI-GPT** is an AI-powered desktop automation agent that turns natural language instructions into actionable UI tasks. It allows you to control applications, navigate folders, type, click, scroll, and execute system commands automatically on Windows, leveraging the power of LLMs (Groq API or other supported models) combined with OmniParser for UI element detection.
 
 ---
@@ -198,3 +200,12 @@ Pillow (PIL)
 OmniParser server
 
 Groq API account (for LLM parsing)
+
+## Configuration
+
+Set `GROQ_API_KEY` in the environment to let an LLM split instructions into steps (`GROQ_MODEL` and `GROQ_BASE_URL` are optional). Without a key the agent uses its rule-based parser and makes no network call. Install with `pip install -r requirements.txt`.
+
+## Evidence
+
+- CI runs lint and 19 offline tests on every push (Python 3.11 and 3.12). They cover instruction parsing (LLM output, fenced JSON, malformed output, fallback flows), UI element matching, action execution against a recording fake of `pyautogui`, and bounded retries. [Recorded run](docs/proof/test-run.txt).
+- Found and fixed while writing them: the `press` action (emitted by both the parser and the LLM prompt) had no handler, so every "press Enter" step failed and the retry loop never ended; element lookup took the first fuzzy match instead of the best one; and a step that kept failing retried forever, now capped at 5 attempts.

@@ -1,0 +1,31 @@
+# Recorded local test run
+# repo:     AutoUI-GPT (on top of commit 9abd5ba)
+# date:     2026-12-22T06:20Z
+# python:   3.13.2 Windows
+# command:  python -m pytest -v   (a recording fake stands in for pyautogui: no display, screen parser or API key needed)
+
+============================= test session starts =============================
+platform win32 -- Python 3.13.2, pytest-9.2.0, pluggy-1.7.0 -- C:\Python313\python.exe
+configfile: pytest.ini
+testpaths: tests
+collecting ... collected 19 items
+tests/test_agent.py::test_fallback_youtube_flow_extracts_query_and_presses_enter PASSED [  5%]
+tests/test_agent.py::test_fallback_create_folder_uses_requested_name PASSED [ 10%]
+tests/test_agent.py::test_fallback_generic_commands[open Notepad-expected0] PASSED [ 15%]
+tests/test_agent.py::test_fallback_generic_commands[click Submit-expected1] PASSED [ 21%]
+tests/test_agent.py::test_fallback_generic_commands[type hello world-expected2] PASSED [ 26%]
+tests/test_agent.py::test_fallback_generic_commands[press Enter-expected3] PASSED [ 31%]
+tests/test_agent.py::test_fallback_generic_commands[dance-expected4] PASSED [ 36%]
+tests/test_agent.py::test_extract_json_handles_arrays_fences_prose_and_garbage PASSED [ 42%]
+tests/test_agent.py::test_unknown_actions_from_the_llm_are_dropped PASSED [ 47%]
+tests/test_agent.py::test_no_api_key_means_no_network_call PASSED        [ 52%]
+tests/test_agent.py::test_llm_path_uses_validated_steps_and_falls_back_on_error PASSED [ 57%]
+tests/test_agent.py::test_exact_match_beats_earlier_fuzzy_and_substring_matches PASSED [ 63%]
+tests/test_agent.py::test_shorter_substring_match_preferred_and_misses_return_none PASSED [ 68%]
+tests/test_agent.py::test_bbox_center_handles_pixels_normalised_and_dict_forms PASSED [ 73%]
+tests/test_agent.py::test_click_moves_to_the_element_centre PASSED       [ 78%]
+tests/test_agent.py::test_press_action_is_executed PASSED                [ 84%]
+tests/test_agent.py::test_hotkey_type_scroll_and_unknown PASSED          [ 89%]
+tests/test_agent.py::test_failing_subquery_gives_up_instead_of_looping_forever PASSED [ 94%]
+tests/test_agent.py::test_succeeding_subquery_returns_true PASSED        [100%]
+============================= 19 passed in 0.14s ==============================

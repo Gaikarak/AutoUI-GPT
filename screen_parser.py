@@ -12,16 +12,17 @@ from config import (
     CAPTION_BOX_EXPAND_PX,
     OCR_MIN_TEXT_SIZE,
 )
-import time
 
 logger = logging.getLogger(__name__)
 OMNISERVER_URL = f"{OMNISERVER_BASE_URL}{OMNISERVER_PARSE_PATH}"
+
 
 def capture_screen(output_path: str):
     screenshot = pyautogui.screenshot()
     screenshot.save(output_path)
     logger.info(f"Screenshot saved: {output_path}")
     return output_path
+
 
 def get_ui_elements(screenshot_path: str):
     try:
@@ -49,12 +50,14 @@ def get_ui_elements(screenshot_path: str):
             text = el.get("text") or el.get("caption") or el.get("content") or ""
             bbox = el.get("bbox")
             if bbox and len(bbox) == 4:
-                normalized.append({
-                    "text": text.strip(),
-                    "bbox": bbox,
-                    "type": el.get("type"),
-                    "interactivity": el.get("interactivity", False)
-                })
+                normalized.append(
+                    {
+                        "text": text.strip(),
+                        "bbox": bbox,
+                        "type": el.get("type"),
+                        "interactivity": el.get("interactivity", False),
+                    }
+                )
         return normalized
     except Exception as e:
         logger.error(f"Failed to contact OmniServer: {e}")
