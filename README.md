@@ -209,3 +209,5 @@ Set `GROQ_API_KEY` in the environment to let an LLM split instructions into step
 
 - CI runs lint and 19 offline tests on every push (Python 3.11 and 3.12). They cover instruction parsing (LLM output, fenced JSON, malformed output, fallback flows), UI element matching, action execution against a recording fake of `pyautogui`, and bounded retries. [Recorded run](docs/proof/test-run.txt).
 - Found and fixed while writing them: the `press` action (emitted by both the parser and the LLM prompt) had no handler, so every "press Enter" step failed and the retry loop never ended; element lookup took the first fuzzy match instead of the best one; and a step that kept failing retried forever, now capped at 5 attempts.
+
+<a href="https://github.com/Gaikarak"><img src="https://raw.githubusercontent.com/Gaikarak/relapse/main/docs/images/signature.svg" alt="Designed and developed by Ak" width="260"></a>
